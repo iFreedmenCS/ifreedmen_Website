@@ -1,0 +1,63 @@
+# WordPress Core
+/wp-admin/
+/wp-includes/
+/wp-content/index.php
+/wp-content/languages
+/wp-content/plugins/index.php
+/wp-content/themes/index.php
+wp-*.php
+xmlrpc.php
+wp-config.php
+wp-config-sample.php
+.htaccess
+index.php
+license.txt
+readme.html
+
+# WordPress uploads and cache
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/backup-db/
+/wp-content/backups/
+/wp-content/blogs.dir/
+/wp-content/upgrade/
+
+# Node modules and build artifacts
+node_modules/
+npm-debug.log
+yarn-error.log
+/dist/
+/build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+error_log
+
+# Temporary files
+/tmp/
+*.tmp
+
+# Database backups
+*.sql
+*.sql.gz
+
+# Package manager files
+composer.phar
+/vendor/
+
+# Deployment artifacts
+.deployment
+deploy.sh

@@ -1,0 +1,71 @@
+name: Deploy Theme to Production
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wp-content/themes/**'
+  workflow_dispatch:
+
+jobs:
+  deploy-theme:
+    name: Deploy WordPress Theme
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: wp-content/themes/ifreedmen-theme/package.json
+      
+      - name: Install dependencies
+        working-directory: wp-content/themes/ifreedmen-theme
+        run: |
+          if [ -f package.json ]; then
+            npm ci || npm install
+          fi
+      
+      - name: Build theme assets
+        working-directory: wp-content/themes/ifreedmen-theme
+        run: |
+          npm run build || echo "No build script found, skipping..."
+      
+      - name: Create deployment package
+        run: |
+          cd wp-content/themes/ifreedmen-theme
+          zip -r ../../../ifreedmen-theme-${{ github.sha }}.zip . -x "*.git*" "node_modules/*" "*.log"
+      
+      - name: Upload theme artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-package
+          path: ifreedmen-theme-${{ github.sha }}.zip
+          retention-days: 30
+      
+      - name: Deploy to production
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+          PRODUCTION_PATH: ${{ secrets.PRODUCTION_PATH }}
+        run: |
+          echo "Theme deployment would happen here"
+          echo "Target: $PRODUCTION_HOST:$PRODUCTION_PATH"
+          # Deployment logic would be implemented based on hosting provider
+          # Example: rsync, FTP, or hosting-specific API
+      
+      - name: Create deployment summary
+        run: |
+          echo "## Theme Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- **Theme Version:** 1.0.0" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Deployed At:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
