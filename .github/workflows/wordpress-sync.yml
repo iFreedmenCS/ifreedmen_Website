@@ -1,0 +1,109 @@
+name: WordPress to Git Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      sync_type:
+        description: 'Type of sync to perform'
+        required: true
+        type: choice
+        options:
+          - theme-changes
+          - plugin-changes
+          - full-sync
+  # Can also be triggered via webhook from WordPress
+  repository_dispatch:
+    types: [wordpress-update]
+
+jobs:
+  sync-changes:
+    name: Sync WordPress Changes to Git
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: write
+      pull-requests: write
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+      
+      - name: Configure Git
+        run: |
+          git config --global user.name "WordPress Sync Bot"
+          git config --global user.email "wordpress-sync@ifreedmen.website"
+      
+      - name: Create sync branch
+        run: |
+          BRANCH_NAME="wordpress-sync-$(date +%Y%m%d-%H%M%S)"
+          echo "SYNC_BRANCH=$BRANCH_NAME" >> $GITHUB_ENV
+          git checkout -b "$BRANCH_NAME"
+      
+      - name: Fetch WordPress changes
+        env:
+          WP_API_URL: ${{ secrets.WORDPRESS_API_URL }}
+          WP_API_KEY: ${{ secrets.WORDPRESS_API_KEY }}
+        run: |
+          echo "Fetching changes from WordPress..."
+          # This would connect to WordPress REST API to pull changes
+          # For now, we'll simulate by checking for theme-changes.log
+          
+          mkdir -p /tmp/wp-sync
+          echo "Sync operation initiated" > /tmp/wp-sync/sync.log
+      
+      - name: Sync theme changes
+        if: inputs.sync_type == 'theme-changes' || inputs.sync_type == 'full-sync'
+        run: |
+          echo "Syncing theme changes..."
+          # This would download theme files from WordPress
+          echo "Theme sync complete" >> /tmp/wp-sync/sync.log
+      
+      - name: Sync plugin changes
+        if: inputs.sync_type == 'plugin-changes' || inputs.sync_type == 'full-sync'
+        run: |
+          echo "Syncing plugin changes..."
+          # This would download plugin configuration from WordPress
+          echo "Plugin sync complete" >> /tmp/wp-sync/sync.log
+      
+      - name: Commit changes
+        id: commit
+        run: |
+          git add .
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          else
+            git commit -m "WordPress sync: ${{ inputs.sync_type || 'automated' }} on $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+            git push origin "$SYNC_BRANCH"
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Create Pull Request
+        if: steps.commit.outputs.has_changes == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'WordPress Sync: ${{ inputs.sync_type || "automated" }}',
+              head: process.env.SYNC_BRANCH,
+              base: 'main',
+              body: `
+              ## WordPress Changes Synced
+              
+              **Sync Type:** ${{ inputs.sync_type || 'automated' }}
+              **Timestamp:** ${new Date().toISOString()}
+              
+              This PR contains changes synced from the WordPress installation.
+              Please review before merging.
+              
+              ---
+              *Automated by WordPress-to-Git Sync workflow*
+              `
+            });
+            
+            console.log('Pull Request created:', pr.html_url);

@@ -1,0 +1,132 @@
+# Bind AI Asset Sync Configuration
+# This configuration file defines how assets are synced between WordPress and the repository
+
+version: "1.0"
+
+# Asset sync settings
+asset_sync:
+  enabled: true
+  
+  # Directories to sync
+  directories:
+    - source: "wp-content/uploads"
+      destination: "assets/uploads"
+      sync_direction: "bidirectional"
+      exclude:
+        - "*.tmp"
+        - "cache/*"
+        - "*.log"
+    
+    - source: "wp-content/themes/ifreedmen-theme/assets"
+      destination: "assets/theme"
+      sync_direction: "bidirectional"
+      exclude:
+        - "node_modules/*"
+        - "*.map"
+  
+  # File type filters
+  file_types:
+    images:
+      - "*.jpg"
+      - "*.jpeg"
+      - "*.png"
+      - "*.gif"
+      - "*.svg"
+      - "*.webp"
+    
+    media:
+      - "*.mp4"
+      - "*.webm"
+      - "*.mp3"
+      - "*.wav"
+    
+    documents:
+      - "*.pdf"
+      - "*.doc"
+      - "*.docx"
+  
+  # Optimization settings
+  optimization:
+    images:
+      enabled: true
+      quality: 85
+      max_width: 2048
+      max_height: 2048
+    
+    media:
+      enabled: true
+      compress: true
+
+# Bind AI integration
+bind_ai:
+  enabled: true
+  api_version: "v1"
+  
+  # AI-powered features
+  features:
+    auto_tag: true
+    smart_crop: true
+    alt_text_generation: true
+    duplicate_detection: true
+  
+  # Processing rules
+  processing:
+    on_upload: true
+    batch_process: true
+    webhook_notifications: true
+
+# Sync schedule
+schedule:
+  # Cron expression: every hour
+  automatic_sync: "0 * * * *"
+  
+  # Manual sync trigger
+  manual_trigger: true
+  
+  # Sync on WordPress events
+  triggers:
+    - event: "post_updated"
+      sync_media: true
+    - event: "media_uploaded"
+      sync_immediately: true
+    - event: "theme_updated"
+      sync_assets: true
+
+# Version control
+version_control:
+  enabled: true
+  max_versions: 10
+  cleanup_old_versions: true
+  retention_days: 30
+
+# Notifications
+notifications:
+  enabled: true
+  channels:
+    - type: "github"
+      events:
+        - "sync_started"
+        - "sync_completed"
+        - "sync_failed"
+    
+    - type: "email"
+      recipients:
+        - "admin@ifreedmen.website"
+      events:
+        - "sync_failed"
+
+# Security
+security:
+  file_size_limit: "10MB"
+  allowed_extensions:
+    - "jpg"
+    - "jpeg"
+    - "png"
+    - "gif"
+    - "svg"
+    - "webp"
+    - "mp4"
+    - "pdf"
+  
+  scan_uploads: true
+  quarantine_suspicious: true

@@ -1,0 +1,73 @@
+/*
+Theme Name: iFreedmen Theme
+Theme URI: https://ifreedmen.website
+Description: White-label WordPress theme powered by Nexter and iFreedmen Creative Suites. A sovereign site creation platform with integrated deployment automation.
+Author: iFreedmen Creative Suites
+Author URI: https://ifreedmen.website
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.4
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: ifreedmen-theme
+Tags: custom-background, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready, nexter, white-label
+*/
+
+/**
+ * iFreedmen Theme Styles
+ * Powered by Nexter and iFreedmen Creative Suites
+ */
+
+:root {
+  --primary-color: #2563eb;
+  --secondary-color: #10b981;
+  --text-color: #1f2937;
+  --background-color: #ffffff;
+  --border-color: #e5e7eb;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 1rem 0;
+}
+
+.site-title {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.site-description {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+main {
+  padding: 2rem 0;
+  min-height: 60vh;
+}
+
+footer {
+  background-color: var(--text-color);
+  color: white;
+  padding: 2rem 0;
+  margin-top: 3rem;
+  text-align: center;
+}

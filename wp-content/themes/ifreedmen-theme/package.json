@@ -1,0 +1,21 @@
+{
+  "name": "ifreedmen-theme",
+  "version": "1.0.0",
+  "description": "White-label WordPress theme powered by Nexter and iFreedmen Creative Suites",
+  "main": "index.php",
+  "scripts": {
+    "build": "echo 'Building theme assets...'",
+    "watch": "echo 'Watching for changes...'",
+    "deploy": "echo 'Deploying theme...'"
+  },
+  "keywords": [
+    "wordpress",
+    "theme",
+    "nexter",
+    "ifreedmen"
+  ],
+  "author": "iFreedmen Creative Suites",
+  "license": "GPL-2.0-or-later",
+  "dependencies": {},
+  "devDependencies": {}
+}
