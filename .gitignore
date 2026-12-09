@@ -10,7 +10,7 @@ xmlrpc.php
 wp-config.php
 wp-config-sample.php
 .htaccess
-index.php
+/index.php
 license.txt
 readme.html
 
