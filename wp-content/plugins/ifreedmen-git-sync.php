@@ -27,7 +27,7 @@ class IFreedmen_Git_Sync {
     
     public function __construct() {
         $this->github_api_url = get_option('ifreedmen_github_api_url', '');
-        $this->github_token = get_option('ifreedmen_github_token', '');
+        $this->github_token = defined('IFREEDMEN_GITHUB_TOKEN') ? IFREEDMEN_GITHUB_TOKEN : '';
         $this->github_repo = get_option('ifreedmen_github_repo', '');
         
         $this->init_hooks();
@@ -93,17 +93,17 @@ class IFreedmen_Git_Sync {
      * Log changes to file
      */
     private function log_change($type, $message) {
-        $log_file = WP_CONTENT_DIR . '/git-sync.log';
-        $timestamp = current_time('mysql');
-        $log_entry = sprintf("[%s] %s: %s\n", $timestamp, $type, $message);
-        error_log($log_entry, 3, $log_file);
+        // No post titles, API responses or credentials in public content logs.
+        if (defined('IFREEDMEN_GIT_SYNC_DEBUG') && IFREEDMEN_GIT_SYNC_DEBUG === true) {
+            error_log('iFreedmen Git Sync event: ' . sanitize_key($type));
+        }
     }
     
     /**
      * Trigger GitHub workflow via repository dispatch
      */
     private function trigger_github_workflow($event_type, $data) {
-        if (empty($this->github_token) || empty($this->github_repo)) {
+        if (!defined('IFREEDMEN_GIT_SYNC_ENABLED') || IFREEDMEN_GIT_SYNC_ENABLED !== true || empty($this->github_token) || !preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~D', $this->github_repo)) {
             return false;
         }
         
@@ -115,7 +115,9 @@ class IFreedmen_Git_Sync {
                 'Accept' => 'application/vnd.github.v3+json',
                 'Content-Type' => 'application/json',
             ),
-            'body' => json_encode(array(
+            'redirection' => 0,
+            'timeout' => 10,
+            'body' => wp_json_encode(array(
                 'event_type' => $event_type,
                 'client_payload' => $data
             ))
@@ -126,7 +128,7 @@ class IFreedmen_Git_Sync {
             return false;
         }
         
-        return true;
+        return wp_remote_retrieve_response_code($response) === 204;
     }
     
     /**
@@ -147,7 +149,7 @@ class IFreedmen_Git_Sync {
      */
     public function register_settings() {
         register_setting('ifreedmen_git_sync', 'ifreedmen_github_api_url');
-        register_setting('ifreedmen_git_sync', 'ifreedmen_github_token');
+        // Tokens must be supplied through protected server configuration, never this form.
         register_setting('ifreedmen_git_sync', 'ifreedmen_github_repo');
     }
     
@@ -172,9 +174,7 @@ class IFreedmen_Git_Sync {
                     <tr>
                         <th scope="row">GitHub Token</th>
                         <td>
-                            <input type="password" name="ifreedmen_github_token" 
-                                   value="<?php echo esc_attr($this->github_token); ?>" 
-                                   class="regular-text" />
+                            <p>Configure the token securely on the server. Remote sync is disabled by default.</p>
                         </td>
                     </tr>
                     <tr>
